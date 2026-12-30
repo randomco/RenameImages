@@ -10,9 +10,9 @@ import org.apache.commons.imaging.formats.jpeg.JpegImageMetadata;
 import org.apache.commons.imaging.formats.tiff.TiffField;
 import org.apache.commons.imaging.formats.tiff.constants.TiffTagConstants;
 
-public class FileOps {
+public class FileOps_Old {
 	// values to set
-	static String path = "D:\\Temp\\DCIM\\2025-04-18 to 2025-05-18 Pune\\";
+	static String path = "D:\\Temp\\DCIM\\DCIM\\100NIKON\\New folder\\";
 	static String startsWith = "";// "IMG_";
 
 	public static void main(String[] argv) throws IOException {

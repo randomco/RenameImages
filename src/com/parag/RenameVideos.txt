@@ -1,0 +1,43 @@
+Open powershell in the folder containing the video files to be renamed, and copy paste the following script:
+
+
+$shell = New-Object -ComObject Shell.Application
+$folder = $shell.Namespace((Get-Location).Path)
+
+# Common video extensions to look for
+$videoExtensions = @(".mp4", ".mov", ".avi", ".mkv", ".wmv", ".m4v")
+
+Get-ChildItem -File | Where-Object { $videoExtensions -contains $_.Extension.ToLower() } | ForEach-Object {
+    $file = $_
+    $item = $folder.ParseName($file.Name)
+    
+    # Index 208 is 'Media created' in Windows Explorer details
+    $mediaCreated = $folder.GetDetailsOf($item, 208) -replace '[^\w\s:/-]', ''
+    
+    if (-not [string]::IsNullOrWhiteSpace($mediaCreated)) {
+        try {
+            $date = [DateTime]::Parse($mediaCreated)
+            $baseName = $date.ToString("yyyyMMdd_HHmmss")
+            $ext = $file.Extension.ToLower()
+            $newName = "$baseName$ext"
+            
+            # Handle duplicate timestamps by appending _1, _2, etc.
+            $counter = 1
+            while ((Test-Path $newName) -and ($file.Name -ne $newName)) {
+                $newName = "${baseName}_$counter$ext"
+                $counter++
+            }
+            
+            if ($file.Name -ne $newName) {
+                Rename-Item -Path $file.FullName -NewName $newName
+                Write-Host "Renamed: $($file.Name) -> $newName" -ForegroundColor Green
+            }
+        }
+        catch {
+            Write-Host "Skipped (unreadable date): $($file.Name)" -ForegroundColor Yellow
+        }
+    }
+    else {
+        Write-Host "Skipped (no 'Media created' metadata): $($file.Name)" -ForegroundColor DarkGray
+    }
+}
